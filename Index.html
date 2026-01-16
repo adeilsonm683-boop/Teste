@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>FFH4X.menorzin (UI Mock)</title>
+
+<style>
+/* ===== RESET BÁSICO ===== */
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+/* ===== OVERLAY ===== */
+#overlay {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 280px;
+  background: #0b0b0f;
+  border: 1px solid #00f6ff;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #00f6ff55;
+  color: #fff;
+  z-index: 9999;
+}
+
+/* ===== HEADER ===== */
+#header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background: #111;
+  border-bottom: 1px solid #00f6ff;
+}
+
+#header span {
+  color: #00f6ff;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#minimize {
+  background: none;
+  border: none;
+  color: #00f6ff;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* ===== CONTEÚDO ===== */
+#content {
+  padding: 10px;
+}
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 6px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: #aaa;
+}
+
+.tab.active {
+  color: #00f6ff;
+  border-color: #00f6ff;
+}
+
+/* ===== SEÇÕES ===== */
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+/* ===== TOGGLES ===== */
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.toggle input {
+  transform: scale(1.2);
+}
+
+/* ===== SLIDERS ===== */
+.slider {
+  margin: 10px 0;
+}
+
+.slider label {
+  font-size: 12px;
+  color: #ccc;
+}
+
+.slider input {
+  width: 100%;
+}
+
+/* ===== BOTÃO INJETAR ===== */
+#inject {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px;
+  background: #00f6ff;
+  border: none;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+/* ===== ÍCONE MINIMIZADO ===== */
+#miniIcon {
+  display: none;
+  position: fixed;
+  top: 120px;
+  right: 20px;
+  width: 45px;
+  height: 45px;
+  background: #00f6ff;
+  color: #000;
+  font-weight: bold;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 45px;
+  cursor: pointer;
+  z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div id="header">
+    <span>FFH4X.menorzin</span>
+    <button id="minimize">−</button>
+  </div>
+
+  <div id="content">
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" data-tab="mods">Módulos</div>
+      <div class="tab" data-tab="ajustes">Ajustes</div>
+    </div>
+
+    <!-- SEÇÃO MODS (FAKE) -->
+    <div class="section active" id="mods">
+      <div class="toggle">
+        <span>Módulo A</span>
+        <input type="checkbox">
+      </div>
+      <div class="toggle">
+        <span>Módulo B</span>
+        <input type="checkbox">
+      </div>
+      <div class="toggle">
+        <span>Módulo C</span>
+        <input type="checkbox">
+      </div>
+    </div>
+
+    <!-- SEÇÃO AJUSTES -->
+    <div class="section" id="ajustes">
+      <div class="slider">
+        <label>Sensibilidade</label>
+        <input type="range" min="0" max="100">
+      </div>
+      <div class="slider">
+        <label>Distância</label>
+        <input type="range" min="0" max="500">
+      </div>
+    </div>
+
+    <button id="inject">Injetar</button>
+  </div>
+</div>
+
+<!-- ÍCONE MINIMIZADO -->
+<div id="miniIcon">FF</div>
+
+<script>
+const overlay = document.getElementById("overlay");
+const miniIcon = document.getElementById("miniIcon");
+const injectBtn = document.getElementById("inject");
+let injecting = false;
+let timeoutId = null;
+
+/* ===== MINIMIZAR ===== */
+document.getElementById("minimize").onclick = () => {
+  overlay.style.display = "none";
+  miniIcon.style.display = "block";
+};
+
+miniIcon.onclick = () => {
+  overlay.style.display = "block";
+  miniIcon.style.display = "none";
+};
+
+/* ===== TABS ===== */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+
+    resetInject();
+  };
+});
+
+/* ===== RESET INJETAR ===== */
+function resetInject() {
+  if (injecting) {
+    clearTimeout(timeoutId);
+    injecting = false;
+  }
+  injectBtn.textContent = "Injetar";
+}
+
+/* ===== EVENTOS QUE RESETAM ===== */
+document.querySelectorAll("input").forEach(el => {
+  el.addEventListener("change", resetInject);
+});
+
+/* ===== INJETAR (SIMULADO) ===== */
+injectBtn.onclick = () => {
+  if (injecting) return;
+
+  injecting = true;
+  injectBtn.textContent = "Injetando códigos...";
+
+  timeoutId = setTimeout(() => {
+    injectBtn.textContent = "Códigos injetados com sucesso!";
+    injecting = false;
+
+    /* REDIRECIONAMENTO FAKE */
+    window.location = "example://openapp";
+  }, 5000);
+};
+</script>
+
+</body>
+</html>
